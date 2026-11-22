@@ -37,9 +37,8 @@ html.nofile #nofile{display:grid}html.nofile #load{display:none}
 #tc-wrap{display:none}
 
 /* ── Mobile HUD bar ─────────────────────────────────────────────────── */
-:root{--mh:160px}
 #m-hud{display:none;position:fixed;left:0;right:0;bottom:0;
-  height:calc(var(--mh) + env(safe-area-inset-bottom,0px));
+  height:calc(160px + env(safe-area-inset-bottom,0px));
   background:rgba(6,8,12,.72);backdrop-filter:blur(10px);
   border-top:1px solid rgba(255,255,255,.1);
   pointer-events:none;font-family:'DM Mono',monospace;color:#fff;z-index:5}
@@ -65,16 +64,11 @@ html.nofile #nofile{display:grid}html.nofile #load{display:none}
 #m-odo{font-size:9px;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-top:8px}
 
 @media (pointer:coarse){
-  :root{--mh:116px}
   #tc-wrap{display:block}
   #gauge{display:none}
   #mm{display:none}
   #m-hud{display:block}
-  #aid{bottom:calc(var(--mh) + 8px + env(safe-area-inset-bottom,0px))}
-  /* the bar is shorter on a phone, so the thumb controls can sit above it instead of on top of it */
-  #m-hud-l{width:128px}#mm-m{width:96px;height:96px}
-  #m-hud-c{left:128px;right:128px}#m-spd{font-size:50px}#m-gear{font-size:18px;padding:1px 8px}#m-gear-row{margin-top:4px}
-  #m-hud-r{width:128px;padding-left:10px}#m-rpm-val{font-size:15px}#m-rpm-bar span{width:4px}#m-rpm-bar{gap:1.5px;margin-top:2px}#m-odo{margin-top:4px}
+  #aid{bottom:calc(168px + env(safe-area-inset-bottom,0px))}
 }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500&family=Barlow:ital,wght@0,500;0,600;0,700;0,800;1,800&display=swap">
@@ -3336,7 +3330,7 @@ self.onmessage = (e) => {
     btn.id = 'tc-' + id;
     btn.className = 'tc-btn';
     btn.textContent = label;
-    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); touchState[prop] = 1; btn.classList.add('active'); try { btn.setPointerCapture(e.pointerId); } catch (err) { } });   // captured: a thumb that drifts off the button keeps it held
+    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); touchState[prop] = 1; btn.classList.add('active'); });
     btn.addEventListener('pointerup',   (e) => { touchState[prop] = 0; btn.classList.remove('active'); });
     btn.addEventListener('pointerleave',(e) => { touchState[prop] = 0; btn.classList.remove('active'); });
     btn.addEventListener('pointercancel',(e)=> { touchState[prop] = 0; btn.classList.remove('active'); });
@@ -3353,70 +3347,39 @@ self.onmessage = (e) => {
   tcWrap.appendChild(steerRight);
   tcWrap.appendChild(gasBtn);
   tcWrap.appendChild(brakeBtn);
-  // action buttons (same functions as the L, R, X and C keys); the functions are defined further down, so they are looked up when tapped
-  function makeActBtn(id, label, onTap, onHold) {
-    const btn = document.createElement('div'); btn.id = 'tc-' + id; btn.className = 'tc-btn tc-act'; btn.innerHTML = label;
-    let hold = 0, held = false;
-    btn.addEventListener('pointerdown', (e) => {
-      e.preventDefault(); btn.classList.add('active'); held = false; try { btn.setPointerCapture(e.pointerId); } catch (err) { }
-      if (onHold) hold = setTimeout(() => { held = true; btn.classList.remove('active'); try { navigator.vibrate && navigator.vibrate(25); } catch (err) { } onHold(); }, 550);
-    });
-    const up = (e) => { clearTimeout(hold); btn.classList.remove('active'); if (e.type === 'pointerup' && !held) onTap(); };
-    btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up);
-    return btn;
-  }
-  const tcBack = makeTouchBtn('back', 'back', 'LOOK'); tcBack.classList.add('tc-act');   // hold to look back
-  tcWrap.appendChild(tcBack);
-  const tcLights = makeActBtn('lights', 'LIGHTS', () => blipKey());
-  const tcReset = makeActBtn('reset', 'RESET<small>hold: road</small>', () => { if (raceLocked()) toast('Reset is off during a race (forfeit ends it)'); else reset(road.nearest(car.x, car.z, car.s / road.step | 0), 0, true); },
-    () => { if (raceLocked()) toast('Reset is off during a race (forfeit ends it)'); else { reset(car.s / road.step | 0); toast('Back on the road'); } });
-  const tcView = makeActBtn('view', 'VIEW', () => { cockpit = !cockpit; toast(cockpit ? 'Cockpit view' : 'Chase view'); });
-  const tcForfeit = makeActBtn('forfeit', 'FORFEIT', () => forfeitRace());
-  tcWrap.append(tcLights, tcReset, tcView, tcForfeit);
-  setInterval(() => {   // the forfeit button only exists during a race; the lights button shows whether they are on
-    try { tcForfeit.style.display = (RACE.st === 'count' || RACE.st === 'race') ? 'flex' : 'none'; tcLights.classList.toggle('on', !!HL.on); } catch (err) { /* not built yet */ }
-  }, 200);
+  tcWrap.appendChild(makeTouchBtn('back', 'back', '\u293a'));   // hold to look back
   $('app').appendChild(tcWrap);
 
   // Inject touch control styles
   const tcStyle = document.createElement('style');
   tcStyle.textContent = `
-    #tc-wrap { position:absolute; inset:0; pointer-events:none;
-      --sl: max(24px, env(safe-area-inset-left,0px)); --sr: max(24px, env(safe-area-inset-right,0px));
-      --tb: calc(var(--mh, 116px) + 12px + var(--tc-lift, 0px) + env(safe-area-inset-bottom,0px)); }   /* bottom edge of the controls: above the bar, plus the Settings height */
+    #tc-wrap { position:absolute; inset:0; pointer-events:none; }
     .tc-btn {
       position:absolute;
-      width:72px; height:72px;
+      width:64px; height:64px;
       border-radius:50%;
       background: rgba(255,255,255,0.13);
       border: 1.5px solid rgba(255,255,255,0.28);
       color: rgba(255,255,255,0.7);
-      font-size:28px; line-height:72px; text-align:center;
-      pointer-events:auto; user-select:none; -webkit-user-select:none; touch-action:none; -webkit-touch-callout:none;
+      font-size:26px; line-height:64px; text-align:center;
+      pointer-events:auto; user-select:none; touch-action:none;
       backdrop-filter: blur(4px);
       transition: background 0.1s;
     }
     .tc-btn.active { background: rgba(255,255,255,0.32); }
-    .tc-btn.on { background: rgba(242,200,121,0.30); border-color: rgba(242,200,121,0.8); color:#f2c879; }
 
-    /* LEFT: steering pair, with the small buttons in a row above it */
-    #tc-left  { left: calc(var(--sl));          bottom: var(--tb); }
-    #tc-right { left: calc(var(--sl) + 84px);   bottom: var(--tb); }
-    /* RIGHT: pedals stacked, thumb-height */
-    #tc-brake { right: var(--sr); bottom: var(--tb); }
-    #tc-gas   { right: var(--sr); bottom: calc(var(--tb) + 84px); }
+    /* LEFT ZONE — steering pair, bottom-left */
+    #tc-left  { left: calc(20px + env(safe-area-inset-left,0px));  bottom: calc(20px + env(safe-area-inset-bottom,0px)); }
+    #tc-right { left: calc(96px + env(safe-area-inset-left,0px));  bottom: calc(20px + env(safe-area-inset-bottom,0px)); }
 
-    .tc-act { width:52px; height:52px; border-radius:14px; font:600 9px/1.15 'DM Mono',monospace; letter-spacing:.06em; display:flex; flex-direction:column; align-items:center; justify-content:center; }
-    .tc-act small { display:block; font-size:7px; letter-spacing:.02em; opacity:.6; margin-top:2px; text-transform:lowercase; }
-    #tc-back   { left: var(--sl);                 bottom: calc(var(--tb) + 84px); }
-    #tc-lights { left: calc(var(--sl) + 60px);    bottom: calc(var(--tb) + 84px); }
-    #tc-reset  { left: calc(var(--sl) + 120px);   bottom: calc(var(--tb) + 84px); }
-    #tc-view   { left: calc(var(--sl) + 180px);   bottom: calc(var(--tb) + 84px); }
-    /* forfeit: beside the gas pedal, only during a race */
-    #tc-forfeit { display:none; right: calc(var(--sr) + 84px); bottom: calc(var(--tb) + 84px); width:64px; height:52px; border-radius:14px; border-color: rgba(255,107,90,.7); color:#ff8a7a; background: rgba(255,90,70,.14); }
+    /* RIGHT ZONE — pedals stacked vertically, bottom-right */
+    #tc-gas   { right: calc(20px + env(safe-area-inset-right,0px)); bottom: calc(96px + env(safe-area-inset-bottom,0px)); }
+    #tc-brake { right: calc(20px + env(safe-area-inset-right,0px)); bottom: calc(20px  + env(safe-area-inset-bottom,0px)); }
+
+    /* Look-back — above the left steering pair, centred between the two buttons */
+    #tc-back  { left: calc(58px + env(safe-area-inset-left,0px));  bottom: calc(96px + env(safe-area-inset-bottom,0px)); }
   `;
   document.head.appendChild(tcStyle);
-  try { const v = parseFloat(localStorage.getItem('er-tclift')); if (v >= 0 && v <= 160) document.documentElement.style.setProperty('--tc-lift', v + 'px'); } catch (e) { }
 
   // ===== Vehicle model: Monster-style slip-angle tyres + weight transfer, spring suspension, gravity =====
   const G = 9.81, L = 2.6, PMAX = 95000, FMAX = 6500, CAF = 8, CAR_ = 8.6;
@@ -4451,7 +4414,6 @@ self.onmessage = (e) => {
     const ss = Array.from({ length: PSH }, (_, si) => { const b = mk('button', 'st-sw'); b.onclick = () => { setPaintI(pFam(paintI) * PSH + si); syncs.forEach((q) => q()); }; g2.append(b); return b; });
     const sync = () => { const f = pFam(paintI); fs.forEach((b, i) => b.classList.toggle('on', i === f)); ss.forEach((b, si) => { b.style.background = pCss(PAINT[f * PSH + si]); b.title = PFAM[f].l[si]; b.classList.toggle('on', si === pShade(paintI)); }); };
     syncs.push(sync); sync(); stBody.append(row, row2); }
-  slide('Touch controls height', 0, 160, 8, () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tc-lift')) || 0, (v) => { document.documentElement.style.setProperty('--tc-lift', v + 'px'); try { localStorage.setItem('er-tclift', String(v)); } catch (e) { } }, (v) => '+' + v + ' px');
   seg('Air stunts', [['a', 'W/S/A/D'], ['s', 'Hold Shift']], () => (window.__airKeys === 's' ? 's' : 'a'), (k) => { window.__airKeys = k; try { localStorage.setItem('er-airkeys', k); } catch (e) { } });
   slide('Smooth shading', 0, 80, 1, () => smoothDeg, (v) => { smoothDeg = v; shadeSmooth(v); }, (v) => (v ? v + '\u00b0' : 'Flat'));
   seg('Tyre marks', [['1', 'On'], ['0', 'Off']], () => (marksOn ? '1' : '0'), (k) => { marksOn = k === '1'; });
