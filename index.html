@@ -37,38 +37,67 @@ html.nofile #nofile{display:grid}html.nofile #load{display:none}
 #tc-wrap{display:none}
 
 /* ── Mobile HUD bar ─────────────────────────────────────────────────── */
-#m-hud{display:none;position:fixed;left:0;right:0;bottom:0;
-  height:calc(160px + env(safe-area-inset-bottom,0px));
-  background:rgba(6,8,12,.72);backdrop-filter:blur(10px);
-  border-top:1px solid rgba(255,255,255,.1);
-  pointer-events:none;font-family:'DM Mono',monospace;color:#fff;z-index:5}
-/* three columns */
-#m-hud-l,#m-hud-c,#m-hud-r{position:absolute;top:0;bottom:env(safe-area-inset-bottom,0px)}
-/* left — minimap */
-#m-hud-l{left:0;width:160px;display:flex;align-items:center;justify-content:center}
-#mm-m{width:130px;height:130px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(8,12,16,.4);box-shadow:0 2px 10px rgba(0,0,0,.5)}
-/* center — speed + gear */
-#m-hud-c{left:160px;right:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
-#m-spd{font-size:62px;font-weight:300;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
-#m-unit{font-size:10px;letter-spacing:.18em;color:rgba(255,255,255,.55);margin-top:2px;text-transform:uppercase}
-#m-gear-row{display:flex;align-items:center;gap:10px;margin-top:6px}
-#m-gear{font-size:22px;font-weight:700;min-width:22px;text-align:center;padding:2px 10px;border:1px solid rgba(255,255,255,.25);border-radius:6px;line-height:1.4}
-/* right — RPM bar */
-#m-hud-r{right:0;width:160px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-left:14px;gap:4px;box-sizing:border-box}
-#m-rpm-label{font-size:9px;letter-spacing:.16em;color:rgba(255,255,255,.5);text-transform:uppercase}
-#m-rpm-val{font-size:18px;font-weight:300;letter-spacing:.04em}
-#m-rpm-bar{display:flex;gap:2px;align-items:flex-end;margin-top:4px}
-#m-rpm-bar span{display:block;width:5px;border-radius:2px;background:rgba(255,255,255,.18);transition:background .08s}
-#m-rpm-bar span.on{background:#fff}
+/* ── Mobile HUD ──────────────────────────────────────────────────────── */
+#m-hud{display:none;pointer-events:none;z-index:5}
+
+/* centre cluster — exact match to screenshot */
+#m-hud-c{
+  position:fixed;
+  left:50%;transform:translateX(-50%);
+  bottom:calc(32px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:12px;
+  background:rgba(10,14,18,.58);
+  backdrop-filter:blur(8px);
+  border-radius:18px;
+  padding:10px 18px;
+  font-family:'DM Mono',monospace;color:#fff;
+  white-space:nowrap;
+}
+/* speed block — stacked, left */
+#m-spd-block{display:flex;flex-direction:column;align-items:flex-start;line-height:1}
+#m-spd{font-size:40px;font-weight:300;letter-spacing:-1px;font-variant-numeric:tabular-nums;font-family:'DM Mono',monospace}
+#m-unit{font-size:9px;letter-spacing:.14em;color:rgba(255,255,255,.45);text-transform:lowercase;margin-top:1px}
+/* gear badge — large round pill, centre */
+#m-gear{
+  font-size:26px;font-weight:700;
+  width:52px;height:52px;line-height:52px;text-align:center;
+  background:rgba(255,255,255,.15);
+  border:1.5px solid rgba(255,255,255,.3);
+  border-radius:14px;
+  font-family:'DM Mono',monospace;
+  flex-shrink:0;
+}
+/* RPM block — label on top, bars below, right */
+#m-hud-r{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+#m-rpm-val{font-size:9px;letter-spacing:.1em;color:rgba(255,255,255,.55);font-family:'DM Mono',monospace}
+#m-rpm-bar{display:flex;gap:3px;align-items:flex-end}
+/* bars grow taller left-to-right like the screenshot */
+#m-rpm-bar span{display:block;width:6px;border-radius:2px;background:rgba(255,255,255,.15);transition:background .07s}
+#m-rpm-bar span.on{background:rgba(255,255,255,.85)}
+#m-rpm-bar span.org{background:#f2882a}
 #m-rpm-bar span.red{background:#ff4a3a}
-#m-odo{font-size:9px;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-top:8px}
+#m-rpm-label,#m-odo{display:none}
+
+/* minimap — top-right */
+#mm-m{
+  position:fixed;
+  right:max(16px,env(safe-area-inset-right,0px));
+  top:calc(16px + env(safe-area-inset-top,0px));
+  width:84px;height:84px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.2);
+  background:rgba(8,12,16,.4);
+  box-shadow:0 2px 8px rgba(0,0,0,.5);
+  display:none;
+}
 
 @media (pointer:coarse){
   #tc-wrap{display:block}
   #gauge{display:none}
   #mm{display:none}
   #m-hud{display:block}
-  #aid{bottom:calc(168px + env(safe-area-inset-bottom,0px))}
+  #mm-m{display:block}
+  #aid{top:calc(16px + env(safe-area-inset-top,0px));bottom:auto;right:calc(108px + env(safe-area-inset-right,0px));left:auto}
 }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500&family=Barlow:ital,wght@0,500;0,600;0,700;0,800;1,800&display=swap">
@@ -84,18 +113,15 @@ html.nofile #nofile{display:grid}html.nofile #load{display:none}
       <div id="gauge"></div>
       <div class="meta"><div id="clock">09:00 · Clear</div><div id="dist"></div></div>
     </div>
-    <div id="m-hud">
-      <div id="m-hud-l"><canvas id="mm-m" width="130" height="130" style="border-radius:50%"></canvas></div>
-      <div id="m-hud-c">
-        <div id="m-spd">0</div>
-        <div id="m-unit">KM/H</div>
-        <div id="m-gear-row"><div id="m-gear">1</div></div>
-      </div>
+  </div>
+  <canvas id="mm-m" width="84" height="84"></canvas>
+  <div id="m-hud">
+    <div id="m-hud-c">
+      <div id="m-spd-block"><div id="m-spd">0</div><div id="m-unit">km/h</div></div>
+      <div id="m-gear">1</div>
       <div id="m-hud-r">
-        <div id="m-rpm-label">RPM ×1000</div>
-        <div id="m-rpm-val">0</div>
+        <div id="m-rpm-val">0 RPM</div>
         <div id="m-rpm-bar"></div>
-        <div id="m-odo">ODO 0.000 km</div>
       </div>
     </div>
   </div>
@@ -3538,7 +3564,7 @@ self.onmessage = (e) => {
   function drawMap() {
     drawMapCtx(mx, 170);
     const mmM = $('mm-m');
-    if (mmM) { const mxM = mmM.getContext('2d'); drawMapCtx(mxM, 65); }
+    if (mmM) { const mxM = mmM.getContext('2d'); drawMapCtx(mxM, 42); }
   }
 
   // ===== Free rigid body: flips, barrel rolls, tumbling. A 3D body (quaternion) on sixteen contact points (tyres roll, bodywork scrapes), gravity, buoyancy and water drag.
@@ -3766,8 +3792,7 @@ self.onmessage = (e) => {
   const RPM_SEGS = 20;
   for (let i = 0; i < RPM_SEGS; i++) {
     const s = document.createElement('span');
-    // taller toward the right; last 4 are the redzone
-    s.style.height = (8 + i * 2.2).toFixed(0) + 'px';
+    s.style.height = (6 + i * 1.6).toFixed(0) + 'px';
     if (i >= RPM_SEGS - 4) s.dataset.red = '1';
     mRpmBar.appendChild(s);
   }
@@ -3798,16 +3823,16 @@ self.onmessage = (e) => {
       const rpmFrac = Math.min(1, rpmS / GMAX);
       const litSegs = Math.round(rpmFrac * RPM_SEGS);
       const redStart = RPM_SEGS - 4;
+      const orgStart = RPM_SEGS - 8;
       const segs = mRpmBar.children;
       for (let i = 0; i < RPM_SEGS; i++) {
         const on = i < litSegs;
-        segs[i].className = on ? (i >= redStart ? 'red' : 'on') : '';
+        segs[i].className = on ? (i >= redStart ? 'red' : i >= orgStart ? 'org' : 'on') : '';
       }
-      $('m-rpm-val').textContent = (rpmS / 1000).toFixed(1);
+      $('m-rpm-val').textContent = Math.round(rpmS / 100) * 100 + ' RPM';
       $('m-rpm-val').style.color = red ? '#ff4a3a' : '#fff';
       // odometer: accumulate distance in km each frame
       mOdo += au * dt / 1000;
-      $('m-odo').textContent = 'ODO ' + mOdo.toFixed(3) + ' km';
     }
 
     drawMap(); engineAudio(dt); trafficAudio(dt); carFx();
